@@ -24,16 +24,16 @@ classdef Daemon < handle
         function obj = Daemon(options)
             %DAEMON Start trnrund and check that it answers.
             %   workers     - Simulations run at once (default: CPU count - 1).
-            %   trnrundPath - trnrund executable (default: installed one).
-            %   trnrunPath  - TRNRun executable (default: installed one).
+            %   trnrundPath - trnrund executable (default: bundled one).
+            %   trnrunPath  - TRNRun executable (default: bundled one).
             %   Raises trnrun:DaemonExited if trnrund exits before answering.
 
             arguments
                 options.workers (1,1) double {mustBeInteger, mustBePositive}
                 options.trnrundPath (1,1) string = ...
-                    trnrun.internal.additionalSoftwareExecutable("TRNRunD", "trnrund.exe")
+                    trnrun.internal.bundledExecutable("trnrund.exe")
                 options.trnrunPath (1,1) string = ...
-                    trnrun.internal.additionalSoftwareExecutable("TRNRun", "trnrun.exe")
+                    trnrun.internal.bundledExecutable("trnrun.exe")
             end
 
             if ~ispc

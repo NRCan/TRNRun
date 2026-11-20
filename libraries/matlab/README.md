@@ -250,7 +250,7 @@ Simulations and the progress window update only while a manager method runs.
 
   Seconds between refreshes while `add` or `wait` block.
 
-- _`trnrundPath`_ (`string`, default: installed `trnrund.exe`)
+- _`trnrundPath`_ (`string`, default: bundled `trnrund.exe`)
 
   Path to the `trnrund.exe` executable.
 
