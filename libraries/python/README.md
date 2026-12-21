@@ -266,6 +266,12 @@ Leaving the `with` block, or calling `close()`, kills every unfinished run.
 
   Seconds between refreshes while `add` or `wait` block.
 
+- _`stop_on_error`_ (`bool`, default: `False`)
+
+  Once a simulation ends with status `ERROR`, such as after a TRNSYS fatal
+  error or a failed launch, cancel every other one and raise `SimulationError`.
+  Runs that time out or stall do not count.
+
 - _`trnrund_path`_ (`str | Path`, default: bundled `trnrund.exe`)
 
   Path to the `trnrund.exe` executable.
@@ -285,6 +291,7 @@ with SimulationManager(
     workers=4,
     display=True,
     poll_interval=0.1,
+    stop_on_error=True,
     trnrund_path=Path(r"C:\path\to\trnrund.exe"),
     trnrun_path=Path(r"C:\path\to\trnrun.exe"),
 ) as manager:
@@ -501,12 +508,6 @@ parameters of [`SimulationManager`](#parameters).
 - _`close() -> None`_
 
   Stop `trnrund.exe`, killing unfinished runs.
-
-`RequestError` is raised when trnrund refuses a request, such as for a missing
-deck, an unknown `sim_id`, or releasing an unfinished run, and
-`DaemonExitedError` when it no longer answers. Both subclass `TrnrunError`.
-Simulation outcomes do not raise: inspect each simulation's `succeeded`,
-`status`, and `exit_code` instead.
 
 Example daemon workflow with every method:
 

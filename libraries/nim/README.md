@@ -310,13 +310,6 @@ let daemon = newDaemon(
   Stop `trnrund.exe` before your program exits, killing unfinished runs. If it
   does not exit within 10 seconds, it is killed.
 
-`RequestError` is raised when trnrund refuses a request, such as for a missing
-deck, an unknown `simId`, or releasing an unfinished run, and
-`DaemonExitedError`, with trnrund's exit code and stderr, when it no longer
-answers. Both derive from `TrnrunError`, which is also raised when a download
-fails or a response is invalid. Simulation outcomes do not raise: inspect each
-simulation's `succeeded`, `trnrunStatus`, and `exitCode` instead.
-
 Example daemon workflow:
 
 ```nim

@@ -35,6 +35,10 @@ class DaemonExitedError(TrnrunError):
     """trnrund stopped answering: it was closed, crashed, or failed to start."""
 
 
+class SimulationError(TrnrunError):
+    """A simulation ended with status ``ERROR`` in a manager with ``stop_on_error``; the message has its fatal logs."""
+
+
 class Daemon:
     """A running trnrund. Thread-safe: requests take turns."""
 

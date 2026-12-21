@@ -314,13 +314,6 @@ Every method also takes an optional `CancellationToken`.
   Stop `trnrund.exe`, killing unfinished runs. If it does not exit within 10
   seconds, it is killed with its child processes.
 
-`RequestException` is thrown when trnrund refuses a request, such as for a
-missing deck, an unknown `simId`, or releasing an unfinished run, and
-`DaemonExitedException`, with its exit code and stderr, when it no longer
-answers. Both derive from `TRNRunException`, which is also thrown, wrapping the
-parse error, when a reply breaks the protocol. Simulation outcomes do not
-throw: inspect each simulation's `Succeeded`, `Status`, and `ExitCode` instead.
-
 Example daemon workflow with every method:
 
 ```csharp

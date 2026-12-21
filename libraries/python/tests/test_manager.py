@@ -1,9 +1,11 @@
 """SimulationManager against the real trnrund.exe, with Python as the runner."""
 
+from typing import Any
+
 import pytest
 
 from tests.conftest import PYTHON, DeckWriter, requires_trnrund
-from trnrun import SimulationManager, SimulationStatus
+from trnrun import SimulationError, SimulationManager, SimulationStatus
 
 pytestmark = requires_trnrund
 
@@ -84,6 +86,55 @@ def test_manager_wait_timeout(deck: DeckWriter) -> None:
         sim = manager.add(deck(gated=True))
         with pytest.raises(TimeoutError):
             manager.wait(sim, timeout=0.2)
+
+
+_FATAL = {
+    "kind": "LOG",
+    "severity": "Fatal",
+    "time": 5,
+    "unitId": 7,
+    "typeId": 56,
+    "message": "bad",
+    "information": "why",
+}
+
+
+@pytest.mark.parametrize(
+    ("events", "reason"),
+    [
+        (
+            [_FATAL, {"kind": "STATUS", "status": "ERROR", "message": ""}],
+            "  Fatal at 5.0 h (unit 7, type 56): bad\n    why",
+        ),
+        ([{"kind": "STATUS", "status": "ERROR", "message": "no TrnEXE"}], "  no TrnEXE"),
+    ],
+)
+def test_stop_on_error_raises_the_log_and_cancels_the_rest(
+    deck: DeckWriter,
+    events: list[dict[str, Any]],
+    reason: str,
+) -> None:
+    """A failed run raises its reason; running and queued ones are cancelled, and the manager stays usable."""
+    with _manager(workers=2) as manager:
+        manager.stop_on_error = True
+        running = manager.add(deck(gated=True), wait_for="RUNNING")
+        failed = manager.add(deck(events=events, exit_code=1), label="broken")
+        queued = [manager.add(deck(gated=True)) for _ in range(3)]
+        with pytest.raises(SimulationError) as raised:
+            manager.wait(timeout=10)
+        assert str(raised.value) == f"[{failed.sim_id}] broken failed\n{reason}"
+        manager.wait(timeout=10)  # Raised once: this only collects the cancelled ones.
+        assert [sim.status for sim in (running, *queued)] == [SimulationStatus.CANCELLED] * 4
+        assert queued[-1].started_at is None  # Cancelled before a freed worker could start it.
+
+
+def test_failures_do_not_raise_by_default(deck: DeckWriter) -> None:
+    """Without stop_on_error, a failed run leaves the others going."""
+    with _manager() as manager:
+        failed = manager.add(deck(events=[{"kind": "STATUS", "status": "ERROR", "message": ""}], exit_code=1))
+        other = manager.add(deck())
+        manager.wait(timeout=10)
+        assert (failed.succeeded, other.succeeded) == (False, True)
 
 
 def test_wait_with_nothing_added_returns_and_close_twice() -> None:

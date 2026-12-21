@@ -475,12 +475,6 @@ for applications that do their own polling. It takes the `workers`,
   Stop `trnrund.exe`, killing unfinished runs. Deleting the daemon, or
   clearing its last reference, does the same.
 
-`trnrun:RequestError` is raised when trnrund refuses a request, such as for a
-missing deck, an unknown `simId`, or releasing an unfinished run, and
-`trnrun:DaemonExited`, with trnrund's exit code and stderr, when it no longer
-answers. Simulation outcomes do not raise: inspect each simulation's
-`succeeded`, `trnrunStatus`, and `exitCode` instead.
-
 Example daemon workflow with every method:
 
 ```matlab

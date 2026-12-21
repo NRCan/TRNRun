@@ -6,7 +6,7 @@ simulations on one daemon, waits for them as asked, and shows them live in the
 terminal; ``add`` returns a ``Simulation`` it keeps current.
 """
 
-from trnrun.daemon import Daemon, DaemonExitedError, RequestError, TrnrunError
+from trnrun.daemon import Daemon, DaemonExitedError, RequestError, SimulationError, TrnrunError
 from trnrun.display import Display
 from trnrun.manager import SimulationManager
 from trnrun.simulation import (
@@ -29,6 +29,7 @@ __all__ = [
     "LogSeverity",
     "RequestError",
     "Simulation",
+    "SimulationError",
     "SimulationManager",
     "SimulationSettings",
     "SimulationState",
