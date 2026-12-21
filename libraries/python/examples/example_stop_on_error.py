@@ -14,9 +14,9 @@ runs = HERE / "runs"
 runs.mkdir(exist_ok=True)
 master = MASTER_DCK.read_text(encoding="utf-8")
 
-with SimulationManager(workers=3, stop_on_fatal=True) as manager:
+with SimulationManager(workers=3, stop_on_error=True) as manager:
     for i in range(1, 7):
-        deck = runs / f"stop_on_fatal_{i:03d}.dck"
+        deck = runs / f"stop_on_error_{i:03d}.dck"
         text = master.replace("\nEND", DIVIDE_BY_ZERO) if i == 3 else master
         _ = deck.write_text(text, encoding="utf-8")
         _ = manager.add(deck, SETTINGS)

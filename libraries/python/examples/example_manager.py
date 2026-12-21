@@ -13,7 +13,7 @@ runs = HERE / "runs"
 runs.mkdir(exist_ok=True)
 decks = [Path(shutil.copyfile(MASTER_DCK, runs / f"{MASTER_DCK.stem}_{i:03d}.dck")) for i in range(1, 11)]
 
-with SimulationManager(workers=5, poll_interval=0.1, stop_on_fatal=True) as manager:
+with SimulationManager(workers=5, poll_interval=0.1, stop_on_error=True) as manager:
     for deck in decks:
         _ = manager.add(deck, SETTINGS, wait_for="QUEUED")
     manager.wait()
