@@ -95,6 +95,10 @@ jobs:
         if: ${{ !inputs.skip-tests && !cancelled() && steps.build.outcome == 'success' }}
         run: just python-test
 
+      - name: Test Nim client
+        if: ${{ !inputs.skip-tests && !cancelled() && steps.build.outcome == 'success' }}
+        run: just nim-test
+
       - name: Test .NET client
         if: ${{ !inputs.skip-tests && !cancelled() && steps.build.outcome == 'success' }}
         run: just dotnet-test

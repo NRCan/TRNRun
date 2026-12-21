@@ -10,6 +10,8 @@ if ($Version -notmatch '^\d+\.\d+\.\d+$') {
 $root = Split-Path $PSScriptRoot
 $targets = @(
     @{ Path = 'components/*/*.nimble'; Pattern = '(?m)^version = "[^"]*"'; Value = "version = `"$Version`"" }
+    @{ Path = 'libraries/nim/*.nimble'; Pattern = '(?m)^version = "[^"]*"'; Value = "version = `"$Version`"" }
+    @{ Path = 'libraries/nim/src/executables.nim'; Pattern = '(?m)^const Version\* = "[^"]*"'; Value = "const Version* = `"$Version`"" }
     @{ Path = 'libraries/python/trnrun/__init__.py'; Pattern = '(?m)^__version__ = "[^"]*"'; Value = "__version__ = `"$Version`"" }
     @{ Path = 'libraries/matlab/toolbox/+trnrun/version.m'; Pattern = "value = '[^']*';"; Value = "value = '$Version';" }
     @{ Path = 'libraries/dotnet/src/TRNRun/TRNRun.csproj'; Pattern = '<Version>[^<]*</Version>'; Value = "<Version>$Version</Version>" }

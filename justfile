@@ -19,6 +19,7 @@ test: \
     trnrun-test \
     trnrund-test \
     python-test \
+    nim-test \
     dotnet-test \
     type3830-test \
     matlab-test
@@ -83,6 +84,12 @@ python-dist:
 [working-directory('libraries/python')]
 python-test:
     uv run pytest --junitxml=../../TestResults/python.xml
+
+# Run the Nim library test suite; needs trnrund built first
+[group('nim')]
+[working-directory('libraries/nim')]
+nim-test:
+    nimble test
 
 # Build the TRNRun release executable
 [group('trnrun')]

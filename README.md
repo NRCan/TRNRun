@@ -17,7 +17,7 @@
 
 TRNRun is a tool for running [TRNSYS](https://www.trnsys.com/) simulations,
 designed to make batch runs easy to automate, monitor, and orchestrate from
-Python, MATLAB, .NET, or the command line.
+Python, MATLAB, .NET, Nim, or the command line.
 
 <table>
   <tr>
@@ -47,10 +47,11 @@ Python, MATLAB, .NET, or the command line.
 | [Python](libraries/python/) | [![PyPI Latest Release](https://img.shields.io/pypi/v/trnrun.svg?color=blue)](https://pypi.org/project/trnrun/)                                              | [![Python versions](https://img.shields.io/pypi/pyversions/trnrun.svg)](https://pypi.org/project/trnrun/)                 | `pip install trnrun` or `uv add trnrun`                                          |
 | [.NET](libraries/dotnet/)   |  [![NuGet Latest Release](https://img.shields.io/nuget/v/TRNRun.svg?color=512BD4)](https://www.nuget.org/packages/TRNRun)                             | [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)              | `dotnet add package TRNRun`                                                      |
 | [MATLAB](libraries/matlab/) | [![MATLAB Toolbox Latest Release](https://img.shields.io/github/v/release/NRCan/TRNRun?label=toolbox&color=e16737)](https://github.com/NRCan/TRNRun/releases/latest) | [![MATLAB R2021a+](https://img.shields.io/badge/MATLAB-R2021a%2B-e16737)](https://www.mathworks.com/products/matlab.html) | `.mltbx` from [GitHub Releases](https://github.com/NRCan/TRNRun/releases/latest) |
+| [Nim](libraries/nim/)       | [![Nim Package Latest Release](https://img.shields.io/github/v/release/NRCan/TRNRun?label=nimble&color=yellow)](https://github.com/NRCan/TRNRun/releases/latest) | [![Nim 2.2.12+](https://img.shields.io/badge/Nim-2.2.12%2B-yellow)](https://nim-lang.org/install.html) | `nimble install "https://github.com/NRCan/TRNRun?subdir=libraries/nim"` |
 
 
 
-Each library runs concurrent simulation batches through the bundled daemon.
+Each library runs concurrent simulation batches through the TRNRun Daemon.
 
 ## Requirements
 
@@ -96,6 +97,18 @@ Simulation simulation = await daemon.WaitForFinishedAsync(simId);
 ```
 
 See the [.NET documentation](libraries/dotnet/) for more details.
+
+### Nim
+
+```nim
+import trnrun
+
+let daemon = newDaemon(workers = 1)
+let simId = daemon.add(r"C:\path\to\deck.dck", SimulationSettings(keepAwake: some(true)))
+let simulation = daemon.wait(simId)
+```
+
+See the [Nim documentation](libraries/nim/) for more details.
 
 ## License
 
