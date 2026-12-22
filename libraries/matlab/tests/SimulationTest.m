@@ -27,7 +27,8 @@ classdef SimulationTest < matlab.unittest.TestCase
                 '"startTime":0.0,"stopTime":8760.0,"timeStep":1.0,' ...
                 '"setting":{"watchTmp":true},"logs":[{"severity":"Warning",' ...
                 '"time":12.0,"unitId":5,"typeId":56,"messageCode":null,' ...
-                '"message":"careful","information":null}]}']));
+                '"message":"careful","information":null}],' ...
+                '"diagnostics":["first","second"]}']));
 
             testCase.verifyEqual(simulation.simId, 1);
             testCase.verifyEqual(simulation.label, "building-a");
@@ -45,6 +46,7 @@ classdef SimulationTest < matlab.unittest.TestCase
             testCase.verifyTrue(simulation.setting.watchTmp);
             testCase.verifyEqual(simulation.logs(1).message, 'careful');
             testCase.verifyEmpty(simulation.logs(1).messageCode);
+            testCase.verifyEqual(simulation.diagnostics, ["first"; "second"]);
         end
 
         function parsesNullsAsMissingValues(testCase)
@@ -58,7 +60,7 @@ classdef SimulationTest < matlab.unittest.TestCase
                 '"submittedAt":"2026-10-22T14:03:12.345Z","startedAt":null,' ...
                 '"finishedAt":null,"deckFile":"C:\\a.dck","trnrunOptions":{},' ...
                 '"startTime":null,"stopTime":null,"timeStep":null,' ...
-                '"setting":null}']));
+                '"setting":null,"diagnostics":[]}']));
 
             testCase.verifyTrue(ismissing(simulation.label));
             testCase.verifyTrue(ismissing(simulation.trnrunStatus));
@@ -69,6 +71,7 @@ classdef SimulationTest < matlab.unittest.TestCase
             testCase.verifyEqual(simulation.startedAt.TimeZone, 'UTC');
             testCase.verifyEqual(simulation.trnrunOptions, struct());
             testCase.verifyEmpty(simulation.logs);
+            testCase.verifyEqual(simulation.diagnostics, strings(0, 1));
         end
 
         function settingsPassOnlyTheFlagsThatAreSet(testCase)

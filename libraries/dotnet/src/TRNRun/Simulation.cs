@@ -70,6 +70,9 @@ public sealed record Simulation
     /// <summary>Log entries, oldest first; empty unless requested with <c>withLogs</c>.</summary>
     public IReadOnlyList<LogEvent> Logs { get; init => field = value ?? []; } = []; // The JSON source generator assigns null for an absent key, which would replace the [] default.
 
+    /// <summary>TRNRun's latest 50 output lines that are not events, such as stderr warnings or a crash trace, oldest first; usually empty.</summary>
+    public IReadOnlyList<string> Diagnostics { get; init => field = value ?? []; } = []; // As for Logs.
+
     /// <summary>Whether it finished with <see cref="SimulationStatus.Done"/>, exit code 0 and no <see cref="Error"/>; <see langword="null"/> until finished.</summary>
     public bool? Succeeded { get; init; }
 

@@ -100,6 +100,17 @@ public sealed class DaemonTests : IDisposable
         long simId = await daemon.AddAsync(_decks.Write(events: [], exitCode: 3));
         Simulation sim = await WaitUntilAsync(daemon, simId, SimulationState.Finished);
         Assert.Equal((SimulationStatus.Error, 3, false), (sim.Status, sim.ExitCode, sim.Succeeded));
+        Assert.Empty(sim.Diagnostics);
+    }
+
+    [Fact]
+    public async Task ACrashedRunnerKeepsItsStderr()
+    {
+        using TRNRunDaemon daemon = await StartAsync();
+        long simId = await daemon.AddAsync(_decks.Write(events: ["Traceback", "Error: boom"], exitCode: 1));
+        Simulation sim = await WaitUntilAsync(daemon, simId, SimulationState.Finished);
+        Assert.Equal(["Traceback", "Error: boom"], sim.Diagnostics);
+        Assert.EndsWith(": Error: boom", sim.StatusMessage);
     }
 
     [Fact]

@@ -149,8 +149,8 @@ manager.add(deck, settings, poll_ms=20)  # keep_awake=True, poll_ms=20
 - _`detect_timeout_ms`_ (`int`, default: `300_000`)
 
   Maximum time, in milliseconds, to wait for launch readiness. Set to `0` to
-  wait indefinitely. The runner holds the launch mutex for the current Windows
-  session until detection completes.
+  wait indefinitely. The runner holds the machine-wide launch mutex
+  until detection completes.
 
 - _`extra_delay_ms`_ (`int`, default: `0`)
 
@@ -437,6 +437,11 @@ updates in place on each refresh. A field is
 
   Log entries, oldest first; filled in once the simulation finishes.
 
+- _`diagnostics`_ (`list[str]`)
+
+  The runner's latest 50 output lines that are not events, oldest first, such as
+  stderr warnings or a crash trace. Usually empty.
+
 - _`submitted_at`_, _`started_at`_, _`finished_at`_ (`datetime | None`)
 
   UTC times; `started_at` stays `None` for a simulation that never started.
@@ -468,6 +473,7 @@ print(f"Notices: {simulation.notices}")
 print(f"Warnings: {simulation.warnings}")
 print(f"Fatals: {simulation.fatals}")
 print(f"Logs: {simulation.logs}")
+print(f"Diagnostics: {simulation.diagnostics}")
 print(f"Times: {simulation.submitted_at}, {simulation.started_at}, {simulation.finished_at}")
 ```
 

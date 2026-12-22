@@ -42,6 +42,7 @@ proc finishedSimulation(): JsonNode =
         "information": nil,
       },
     ],
+    "diagnostics": ["[Monitor] odd"],
   }
 
 
@@ -81,6 +82,7 @@ suite "simulation parsing":
           message: some("careful"),
         ),
       ],
+      diagnostics: @["[Monitor] odd"],
     )
 
   test "keeps values not reported yet as none":

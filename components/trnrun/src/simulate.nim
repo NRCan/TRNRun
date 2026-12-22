@@ -53,7 +53,7 @@ proc runSimulation*(
       if not removeSidecarFiles(deck):
         eventSink(statusEvent(
           status = simFatal.status,
-          message = "Could not delete one or more sidecar files",
+          message = "Could not delete one or more sidecar files; the deck may already be running",
         ))
         return simFatal
 

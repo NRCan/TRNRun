@@ -101,6 +101,8 @@ class Simulation:
         Log entries so far, by severity.
     logs : list of LogEvent
         Log entries, oldest first; empty when trnrund sent none, as ``simulations`` does without ``with_logs``.
+    diagnostics : list of str
+        TRNRun's latest output lines that are not events, such as stderr warnings or a crash trace, oldest first.
     succeeded : bool or None
         Whether it finished with ``DONE``, exit code 0 and no error.
     exit_code : int or None
@@ -130,6 +132,7 @@ class Simulation:
     warnings: int = 0
     fatals: int = 0
     logs: list[LogEvent] = field(default_factory=list[LogEvent])
+    diagnostics: list[str] = field(default_factory=list[str])
     succeeded: bool | None = None
     exit_code: int | None = None
     error: str | None = None
@@ -211,6 +214,7 @@ def parse_simulation(sim: dict[str, Any]) -> Simulation:
         warnings=sim["warnings"],
         fatals=sim["fatals"],
         logs=[_parse_log(log) for log in sim.get("logs", [])],
+        diagnostics=sim["diagnostics"],
         succeeded=sim["succeeded"],
         exit_code=sim["exitCode"],
         error=sim["error"],

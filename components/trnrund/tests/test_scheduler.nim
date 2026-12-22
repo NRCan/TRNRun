@@ -85,6 +85,7 @@ suite "scheduler":
     check (simulation.notices, simulation.warnings, simulation.fatals) == (1, 1, 1)
     check simulation.logs.len == 3
     check simulation.logs[1].message == some("second")
+    check simulation.diagnostics == @["not an event"]
     check simulation.finishedAt.isSome
 
   test "records progress while TRNRun runs":
@@ -109,6 +110,21 @@ suite "scheduler":
     check simulation.exitCode == some(0)
     check simulation.trnrunStatus == some(stError)
     check simulation.trnrunMessage == some("TRNRun exited without a terminal status")
+    check simulation.diagnostics.len == 0
+
+  test "keeps the latest distinct stderr lines and says why TRNRun crashed":
+    let simId = scheduler.add(createDeck(dir, "crash-o.dck"))
+    scheduler.waitUntil(scheduler.stateOf(simId) == ssFinished)
+    let simulation = scheduler.simulationOf(simId)
+    check simulation.succeeded == some(false)
+    check simulation.exitCode == some(1)
+    check simulation.trnrunStatus == some(stError)
+    check simulation.trnrunMessage ==
+      some("TRNRun exited without a terminal status; last output: Error: unhandled exception: boom")
+    check (simulation.notices, simulation.warnings, simulation.fatals) == (0, 0, 0)
+    check simulation.diagnostics.len == MaxDiagnostics
+    check simulation.diagnostics[0] == "line 12"
+    check simulation.diagnostics[^2 .. ^1] == @["line 60", "Error: unhandled exception: boom"]
 
   test "passes trnrunOptions as arguments after the deck":
     let deckFile = createDeck(dir, "args-g.dck")

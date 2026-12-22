@@ -251,7 +251,7 @@ fields, gets `ok: false` and an `error` message for humans:
 not reported yet is `null`.
 
 ```json
-{"simId":1,"label":"building-a","state":"FINISHED","trnrunStatus":"DONE","trnrunMessage":"","percent":1.0,"simTime":8760.0,"elapsedMs":5321.0,"etaMs":0.0,"notices":2,"warnings":1,"fatals":0,"succeeded":true,"exitCode":0,"error":null,"submittedAt":"2026-10-22T14:03:12.345Z","startedAt":"2026-10-22T14:03:12.351Z","finishedAt":"2026-10-22T14:03:17.702Z","deckFile":"C:\\models\\building-a.dck","trnrunOptions":{"guiVisibility":"min","keepAwake":true},"startTime":0.0,"stopTime":8760.0,"timeStep":1.0,"setting":{...},"logs":[{"severity":"Warning","time":12.0,"unitId":5,"typeId":56,"messageCode":null,"message":"...","information":null}]}
+{"simId":1,"label":"building-a","state":"FINISHED","trnrunStatus":"DONE","trnrunMessage":"","percent":1.0,"simTime":8760.0,"elapsedMs":5321.0,"etaMs":0.0,"notices":2,"warnings":1,"fatals":0,"succeeded":true,"exitCode":0,"error":null,"submittedAt":"2026-10-22T14:03:12.345Z","startedAt":"2026-10-22T14:03:12.351Z","finishedAt":"2026-10-22T14:03:17.702Z","deckFile":"C:\\models\\building-a.dck","trnrunOptions":{"guiVisibility":"min","keepAwake":true},"startTime":0.0,"stopTime":8760.0,"timeStep":1.0,"setting":{...},"logs":[{"severity":"Warning","time":12.0,"unitId":5,"typeId":56,"messageCode":null,"message":"...","information":null}],"diagnostics":[]}
 ```
 
 - _`simId`_, _`label`_, _`deckFile`_, _`trnrunOptions`_
@@ -274,7 +274,8 @@ not reported yet is `null`.
   The runner's last
   [`STATUS`](https://github.com/NRCan/TRNRun/tree/main/components/trnrun#status-events)
   event. `CANCELLED` when cancelled, `ERROR` when the runner could not start or
-  exited without a final status.
+  exited without a final status; the message then ends with the last
+  `diagnostics` line, if any.
 
 - _`percent`_, _`simTime`_, _`elapsedMs`_, _`etaMs`_ (`number`)
 
@@ -299,6 +300,13 @@ not reported yet is `null`.
   TRNSYS
   [`LOG`](https://github.com/NRCan/TRNRun/tree/main/components/trnrun#log-events)
   entries, counted by severity and kept oldest first.
+
+- _`diagnostics`_ (`array` of `string`)
+
+  The runner's latest 50 output lines that are not events, oldest first, such as
+  stderr warnings or a crash trace. A line repeated in a row is kept once.
+  Always included, and usually empty. They do not affect `succeeded` or the log
+  counts.
 
 - _`exitCode`_ (`integer`)
 

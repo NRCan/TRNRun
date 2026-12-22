@@ -139,8 +139,8 @@ manager.add(deck, settings);
 - _`detectTimeout`_ (`double`, default: `300000`)
 
   Maximum time, in milliseconds, to wait for launch readiness. Set to `0` to
-  wait indefinitely. The runner holds the launch mutex for the current Windows
-  session until detection completes.
+  wait indefinitely. The runner holds the machine-wide launch mutex
+  until detection completes.
 
 - _`extraDelay`_ (`double`, default: `0`)
 
@@ -400,6 +400,11 @@ A value TRNRun has not reported yet is `missing` text, `NaN`, or `NaT`.
 
   Log entries, oldest first; filled in once the simulation finishes.
 
+- _`diagnostics`_ (`string` array)
+
+  The runner's latest 50 output lines that are not events, oldest first, such as
+  stderr warnings or a crash trace. Usually empty.
+
 - _`submittedAt`_, _`startedAt`_, _`finishedAt`_ (`datetime`)
 
   UTC times; `startedAt` stays `NaT` for a simulation that never started.
@@ -431,6 +436,7 @@ fprintf("Notices: %d\n", simulation.notices);
 fprintf("Warnings: %d\n", simulation.warnings);
 fprintf("Fatals: %d\n", simulation.fatals);
 fprintf("Logs: %d entries\n", numel(simulation.logs));
+fprintf("Diagnostic: %s\n", simulation.diagnostics);
 fprintf("Times: %s, %s, %s\n", string(simulation.submittedAt), ...
     string(simulation.startedAt), string(simulation.finishedAt));
 ```

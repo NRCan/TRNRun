@@ -27,7 +27,7 @@ internal sealed class Decks : IDisposable
     /// <summary>Absolute path of the directory.</summary>
     public string Directory { get; } = System.IO.Directory.CreateTempSubdirectory("trnrun-test-").FullName;
 
-    /// <summary>Writes a deck that prints <paramref name="events"/>, <see cref="Done"/> by default, and exits with <paramref name="exitCode"/>; a gated one first holds for 30 s, for a test to cancel.</summary>
+    /// <summary>Writes a deck that prints <paramref name="events"/>, <see cref="Done"/> by default, a string among them on stderr, and exits with <paramref name="exitCode"/>; a gated one first holds for 30 s, for a test to cancel.</summary>
     public string Write(bool gated = false, JsonArray? events = null, int exitCode = 0)
     {
         string path = Path.Combine(Directory, $"deck{++_count}.dck");

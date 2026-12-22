@@ -48,6 +48,7 @@ def _raw(**fields: Any) -> dict[str, Any]:
                 "information": None,
             },
         ],
+        "diagnostics": ["[Monitor] odd"],
     }
     sim.update(fields)
     return sim
@@ -75,6 +76,7 @@ def test_parse_every_field() -> None:
         warnings=1,
         fatals=0,
         logs=[LogEvent(LogSeverity.WARNING, 12.0, unit_id=5, type_id=56, message="careful")],
+        diagnostics=["[Monitor] odd"],
         succeeded=True,
         exit_code=0,
         error=None,

@@ -140,8 +140,8 @@ discard daemon.add(deck)            # every runner default
 - _`detectTimeout`_ (`int`, default: `300_000`)
 
   Maximum time, in milliseconds, to wait for launch readiness. Set to `0` to
-  wait indefinitely. The runner holds the launch mutex for the current Windows
-  session until detection completes.
+  wait indefinitely. The runner holds the machine-wide launch mutex
+  until detection completes.
 
 - _`extraDelay`_ (`int`, default: `0`)
 
@@ -415,6 +415,11 @@ under the same names. An `Option` field is `none` until the runner reports it.
   Log entries, oldest first; filled in by `wait`, or when asked for with
   `withLogs`.
 
+- _`diagnostics`_ (`seq[string]`)
+
+  The runner's latest 50 output lines that are not events, oldest first, such as
+  stderr warnings or a crash trace. Usually empty.
+
 - _`submittedAt`_, _`startedAt`_, _`finishedAt`_ (`Option[string]`)
 
   UTC ISO 8601 times, such as `2026-10-22T14:03:12.345Z`; `startedAt` stays
@@ -448,6 +453,7 @@ echo "Notices: ", simulation.notices
 echo "Warnings: ", simulation.warnings
 echo "Fatals: ", simulation.fatals
 echo "Logs: ", simulation.logs
+echo "Diagnostics: ", simulation.diagnostics
 echo "Times: ", simulation.submittedAt, ", ", simulation.startedAt, ", ", simulation.finishedAt
 ```
 

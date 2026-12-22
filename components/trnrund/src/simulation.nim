@@ -3,7 +3,7 @@
 ## Timestamps are UTC ISO 8601 text with milliseconds, such as
 ## `2026-10-09T14:03:12.345Z`, which sort chronologically as text.
 
-import std/[json, options, times]
+import std/[json, options, strutils, times]
 import ./events
 
 export events
@@ -34,8 +34,10 @@ type
     startTime*, stopTime*, timeStep*: Option[float]
     setting*: Option[SettingEvent]
     logs*: seq[LogEvent] ## Oldest first.
+    diagnostics*: seq[string] ## TRNRun's latest `MaxDiagnostics` output lines that are not events, oldest first.
 
 const
+  MaxDiagnostics* = 50 ## Lines kept in `diagnostics`, so a TRNRun that floods its output cannot fill the memory.
   TerminalStatuses = {stDone, stCancelled, stError, stTimeout, stStalled}
   CancelReason = "cancelled by the client"
 
@@ -88,12 +90,24 @@ proc record*(self: var Simulation, event: SimulationEvent) =
     of lsFatal: inc self.fatals
     self.logs.add(event.log)
 
+proc recordDiagnostic(self: var Simulation, line: string) =
+  ## Keeps an output line that is not an event, unless it is blank or repeats the last one.
+  # TRNRun repeats some warnings on every poll.
+  let text = line.strip(leading = false)
+  if text.len == 0 or (self.diagnostics.len > 0 and self.diagnostics[^1] == text):
+    return
+  if self.diagnostics.len == MaxDiagnostics:
+    self.diagnostics.delete(0)
+  self.diagnostics.add(text)
+
 proc recordLines*(self: var Simulation, lines: seq[string]) =
-  ## Saves the TRNRun event in each output line; ignores a line that is not one.
+  ## Saves the TRNRun event in each output line; keeps any other line in `diagnostics`.
   for line in lines:
     let event = parseEventLine(line)
     if event.isSome:
       self.record(event.get())
+    else:
+      self.recordDiagnostic(line)
 
 proc finish(
     self: var Simulation,
@@ -118,9 +132,12 @@ proc finish*(self: var Simulation, exitCode: Option[int], error: string = "") =
   ## Finishes the simulation once TRNRun exited or failed to start.
   ##
   ## `exitCode` is none if TRNRun never started, and `error` explains why. If
-  ## TRNRun reported no terminal status, the status becomes `ERROR`. The
+  ## TRNRun reported no terminal status, the status becomes `ERROR`, with the
+  ## last diagnostic line in its message: the reason if TRNRun crashed. The
   ## simulation succeeded only with status `DONE`, exit code 0 and no `error`.
-  let message = if error.len > 0: error else: "TRNRun exited without a terminal status"
+  var message = if error.len > 0: error else: "TRNRun exited without a terminal status"
+  if error.len == 0 and self.diagnostics.len > 0:
+    message.add("; last output: " & self.diagnostics[^1])
   self.finish(exitCode, error, StatusEvent(status: stError, message: message))
 
 proc cancel*(self: var Simulation) =

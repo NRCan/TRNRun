@@ -109,7 +109,7 @@ delay, and polling values are in milliseconds.
 
 ### Launch detection
 
-Launch detection runs while holding the session-wide TRNSYS launch mutex.
+Launch detection runs while holding the machine-wide TRNSYS launch mutex.
 Enabled checks execute in this order: GUI, `.lst`, then `.tmp`.
 
 - _`--waitForGui`_ (`boolean`, default: `true`)

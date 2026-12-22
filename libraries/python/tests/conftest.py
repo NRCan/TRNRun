@@ -10,7 +10,7 @@ embeddable one unzipped anywhere; the trnrund tests are skipped without it.
 
 import os
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +40,8 @@ while {gated} and not gate.exists() and time.monotonic() < deadline:
     time.sleep(0.01)
 for event in {events!r}:
     print(json.dumps(event), flush=True)
+for line in {stderr!r}:
+    print(line, file=sys.stderr, flush=True)
 sys.exit({exit_code})
 """
 
@@ -56,12 +58,19 @@ def deck(tmp_path: Path) -> DeckWriter:
     """Return a writer of fake decks; a gated one runs only once ``(deck.with_suffix('.go')).touch()``."""
     count = 0
 
-    def write(*, gated: bool = False, events: list[dict[str, Any]] = DONE, exit_code: int = 0) -> Path:
-        """Write a deck that prints ``events`` and exits with ``exit_code``; return its path."""
+    def write(
+        *,
+        gated: bool = False,
+        events: list[dict[str, Any]] = DONE,
+        stderr: Sequence[str] = (),
+        exit_code: int = 0,
+    ) -> Path:
+        """Write a deck that prints ``events``, then ``stderr``, and exits with ``exit_code``; return its path."""
         nonlocal count
         count += 1
         path = tmp_path / f"deck{count}.dck"
-        _ = path.write_text(_DECK.format(gated=gated, events=events, exit_code=exit_code), encoding="utf-8")
+        script = _DECK.format(gated=gated, events=events, stderr=stderr, exit_code=exit_code)
+        _ = path.write_text(script, encoding="utf-8")
         return path
 
     return write

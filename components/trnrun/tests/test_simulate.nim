@@ -348,6 +348,18 @@ proc runTests() =
       check runSimulation(deckFile, collector.sink, settings) == simDone
       check readFile(staleCheckFile) == "clean"
 
+    test "says the deck may be running when a sidecar is held open":
+      let
+        deckFile = createDeck(testDirectory, "locked.dck")
+        heldLog = open(deckFile.changeFileExt("log"), fmWrite)
+        collector = newEventCollector()
+      defer: heldLog.close()
+
+      check runSimulation(deckFile, collector.sink, testSettings()) == simFatal
+      check collector.events[^1].statusData.message.contains(
+        "the deck may already be running",
+      )
+
     test "converts process launch failures to fatal results":
       let launchDirectory = testDirectory / "launch-failure"
       createDir(launchDirectory)

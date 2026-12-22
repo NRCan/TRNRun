@@ -188,6 +188,22 @@ classdef SimulationManagerTest < matlab.unittest.TestCase
             testCase.verifyEqual(simulation.exitCode, 1);
         end
 
+        function stderrLinesBecomeDiagnostics(testCase)
+            %STDERRLINESBECOMEDIAGNOSTICS What the runner writes to stderr is kept.
+
+            manager = testCase.makeManager();
+            deck = testCase.deck();
+            fid = fopen(deck, 'w');
+            fprintf(fid, 'import sys\nsys.exit("Error: boom")\n'); % Python prints it to stderr and exits 1.
+            fclose(fid);
+
+            simulation = manager.add(deck, waitFor="FINISHED");
+
+            testCase.verifyFalse(simulation.succeeded);
+            testCase.verifyEqual(simulation.diagnostics, "Error: boom");
+            testCase.verifyTrue(endsWith(simulation.trnrunMessage, ": Error: boom"));
+        end
+
         function refusedRequestsRaiseRequestError(testCase)
             %REFUSEDREQUESTSRAISEREQUESTERROR trnrund's error message reaches MATLAB.
 

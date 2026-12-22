@@ -67,6 +67,7 @@ type
     timeStep*: Option[float]
     setting*: Option[JsonNode] ## Settings TRNRun applied, its defaults included.
     logs*: seq[LogEvent] ## Oldest first; empty unless requested.
+    diagnostics*: seq[string] ## TRNRun's latest 50 output lines that are not events, such as a crash trace, oldest first.
 
 func isFinished*(self: Simulation): bool =
   ## Returns true once the daemon finished the simulation; its logs are then complete.
