@@ -149,8 +149,8 @@ manager.add(deck, settings, poll_ms=20)  # keep_awake=True, poll_ms=20
 - _`detect_timeout_ms`_ (`int`, default: `300_000`)
 
   Maximum time, in milliseconds, to wait for launch readiness. Set to `0` to
-  wait indefinitely. The runner holds the launch mutex for the current Windows
-  session until detection completes.
+  wait indefinitely. The runner holds the machine-wide launch mutex
+  until detection completes.
 
 - _`extra_delay_ms`_ (`int`, default: `0`)
 

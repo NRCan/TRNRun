@@ -131,8 +131,8 @@ await daemon.AddAsync(deck, settings with { PollInterval = TimeSpan.FromMillisec
 - _`DetectTimeout`_ (`TimeSpan?`, default: 300 seconds)
 
   Maximum time to wait for launch readiness. Set to
-  `Timeout.InfiniteTimeSpan` to wait indefinitely. The runner holds the launch
-  mutex for the current Windows session until detection completes.
+  `Timeout.InfiniteTimeSpan` to wait indefinitely. The runner holds the
+  machine-wide launch mutex until detection completes.
 
 - _`ExtraDelay`_ (`TimeSpan?`, default: `TimeSpan.Zero`)
 
