@@ -25,6 +25,7 @@ classdef Simulation < handle
         warnings (1,1) double = 0
         fatals (1,1) double = 0
         logs = []                              % struct array of log entries, oldest first
+        diagnostics (:,1) string = strings(0,1) % latest runner output lines that are not events
         succeeded (1,1) logical = false        % finished with DONE, exit code 0 and no error
         exitCode (1,1) double = NaN            % TRNRun's exit code
         error (1,1) string = missing           % why trnrund failed or cancelled it
@@ -61,6 +62,7 @@ classdef Simulation < handle
             if isfield(record, 'logs')
                 obj.logs = record.logs;
             end
+            obj.diagnostics = reshape(string(record.diagnostics), [], 1);
             obj.succeeded = isequal(record.succeeded, true);
             obj.exitCode = number(record.exitCode);
             obj.error = text(record.error);

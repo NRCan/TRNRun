@@ -415,6 +415,11 @@ under the same names. An `Option` field is `none` until the runner reports it.
   Log entries, oldest first; filled in by `wait`, or when asked for with
   `withLogs`.
 
+- _`diagnostics`_ (`seq[string]`)
+
+  The runner's latest 50 output lines that are not events, oldest first, such as
+  stderr warnings or a crash trace. Usually empty.
+
 - _`submittedAt`_, _`startedAt`_, _`finishedAt`_ (`Option[string]`)
 
   UTC ISO 8601 times, such as `2026-10-22T14:03:12.345Z`; `startedAt` stays
@@ -448,6 +453,7 @@ echo "Notices: ", simulation.notices
 echo "Warnings: ", simulation.warnings
 echo "Fatals: ", simulation.fatals
 echo "Logs: ", simulation.logs
+echo "Diagnostics: ", simulation.diagnostics
 echo "Times: ", simulation.submittedAt, ", ", simulation.startedAt, ", ", simulation.finishedAt
 ```
 

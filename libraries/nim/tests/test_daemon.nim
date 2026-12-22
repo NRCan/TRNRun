@@ -44,6 +44,16 @@ suite "daemon":
       ),
     ]
 
+  test "keeps what a crashed runner wrote to stderr":
+    let daemon = startDaemon()
+    defer: daemon.close()
+
+    let simulation = daemon.wait(daemon.add(createDeck("crash")), timeoutMs = WaitMs)
+
+    check simulation.succeeded == some(false)
+    check simulation.diagnostics == @["Error: boom"]
+    check simulation.trnrunMessage.get().endsWith(": Error: boom")
+
   test "returns logs only when requested":
     let daemon = startDaemon()
     defer: daemon.close()

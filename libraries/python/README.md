@@ -437,6 +437,11 @@ updates in place on each refresh. A field is
 
   Log entries, oldest first; filled in once the simulation finishes.
 
+- _`diagnostics`_ (`list[str]`)
+
+  The runner's latest 50 output lines that are not events, oldest first, such as
+  stderr warnings or a crash trace. Usually empty.
+
 - _`submitted_at`_, _`started_at`_, _`finished_at`_ (`datetime | None`)
 
   UTC times; `started_at` stays `None` for a simulation that never started.
@@ -468,6 +473,7 @@ print(f"Notices: {simulation.notices}")
 print(f"Warnings: {simulation.warnings}")
 print(f"Fatals: {simulation.fatals}")
 print(f"Logs: {simulation.logs}")
+print(f"Diagnostics: {simulation.diagnostics}")
 print(f"Times: {simulation.submitted_at}, {simulation.started_at}, {simulation.finished_at}")
 ```
 

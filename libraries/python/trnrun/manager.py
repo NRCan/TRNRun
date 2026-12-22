@@ -19,7 +19,7 @@ def _rank(state: StateName) -> int:
 
 
 def _failure(sim: Simulation) -> str:
-    """Describe a failed simulation with its fatal logs, else with the reason trnrund or TRNRun gave."""
+    """Describe a failed simulation with its fatal logs, else with the reason and diagnostics trnrund or TRNRun gave."""
     lines = [f"[{sim.sim_id}] {sim.label or sim.deck_file} failed"]
     for log in sim.logs:
         if log.severity is LogSeverity.FATAL:
@@ -29,6 +29,7 @@ def _failure(sim: Simulation) -> str:
                 lines.append(f"    {log.information}")
     if len(lines) == 1:  # It failed to launch, or its log was not watched.
         lines.append(f"  {sim.error or sim.status_message or f'no fatal log reported, exit code {sim.exit_code}'}")
+        lines.extend(f"    {line}" for line in sim.diagnostics)
     return "\n".join(lines)
 
 

@@ -29,7 +29,9 @@ proc runFakeTrnrun(deckFile: string): int =
   ## `DoneLastLine` without a line break, and exits 0. `fail` reports `ERROR` and
   ## exits 1. `wait` reports progress, then exits 0 once the deck's `.release`
   ## file exists, leaving a `.finished` file. `args` writes its arguments, one
-  ## per line, to the deck's `.args` file. Any other mode exits 0 silently.
+  ## per line, to the deck's `.args` file. `crash` writes 60 numbered lines, each
+  ## twice, a blank one, then a reason to stderr, and exits 1 without a terminal status.
+  ## Any other mode exits 0 silently.
   result = 0
   case deckFile.splitFile().name.split('-')[0]
   of "done":
@@ -51,6 +53,13 @@ proc runFakeTrnrun(deckFile: string): int =
     writeFile(deckFile.changeFileExt("finished"), "")
   of "args":
     writeFile(deckFile.changeFileExt("args"), commandLineParams().join("\n"))
+  of "crash":
+    for number in 1..60:
+      for _ in 1..2:
+        stderr.writeLine("line " & $number)
+    stderr.writeLine("")
+    stderr.writeLine("Error: unhandled exception: boom")
+    result = 1
   else:
     discard
 

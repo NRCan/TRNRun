@@ -100,25 +100,32 @@ _FATAL = {
 
 
 @pytest.mark.parametrize(
-    ("events", "reason"),
+    ("events", "stderr", "reason"),
     [
         (
             [_FATAL, {"kind": "STATUS", "status": "ERROR", "message": ""}],
+            ["noise"],
             "  Fatal at 5.0 h (unit 7, type 56): bad\n    why",
         ),
-        ([{"kind": "STATUS", "status": "ERROR", "message": "no TrnEXE"}], "  no TrnEXE"),
+        ([{"kind": "STATUS", "status": "ERROR", "message": "no TrnEXE"}], [], "  no TrnEXE"),
+        (
+            [],
+            ["Traceback", "Error: boom"],
+            "  TRNRun exited without a terminal status; last output: Error: boom\n    Traceback\n    Error: boom",
+        ),
     ],
 )
 def test_stop_on_error_raises_the_log_and_cancels_the_rest(
     deck: DeckWriter,
     events: list[dict[str, Any]],
+    stderr: list[str],
     reason: str,
 ) -> None:
     """A failed run raises its reason; running and queued ones are cancelled, and the manager stays usable."""
     with _manager(workers=2) as manager:
         manager.stop_on_error = True
         running = manager.add(deck(gated=True), wait_for="RUNNING")
-        failed = manager.add(deck(events=events, exit_code=1), label="broken")
+        failed = manager.add(deck(events=events, stderr=stderr, exit_code=1), label="broken")
         queued = [manager.add(deck(gated=True)) for _ in range(3)]
         with pytest.raises(SimulationError) as raised:
             manager.wait(timeout=10)

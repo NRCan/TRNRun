@@ -418,6 +418,11 @@ in PascalCase. A nullable property is `null` until the runner reports it.
 
   Log entries, oldest first; empty unless asked for with `withLogs`.
 
+- _`Diagnostics`_ (`IReadOnlyList<string>`)
+
+  The runner's latest 50 output lines that are not events, oldest first, such as
+  stderr warnings or a crash trace. Usually empty.
+
 - _`SubmittedAt`_, _`StartedAt`_, _`FinishedAt`_ (`DateTimeOffset?`)
 
   UTC times; `StartedAt` stays `null` for a simulation that never started.
@@ -449,6 +454,7 @@ Console.WriteLine($"Notices: {simulation.Notices}");
 Console.WriteLine($"Warnings: {simulation.Warnings}");
 Console.WriteLine($"Fatals: {simulation.Fatals}");
 Console.WriteLine($"Logs: {string.Join(Environment.NewLine, simulation.Logs)}");
+Console.WriteLine($"Diagnostics: {string.Join(Environment.NewLine, simulation.Diagnostics)}");
 Console.WriteLine($"Times: {simulation.SubmittedAt}, {simulation.StartedAt}, {simulation.FinishedAt}");
 ```
 
