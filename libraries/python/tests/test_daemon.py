@@ -139,6 +139,17 @@ def test_requests_from_threads_take_turns(deck: DeckWriter) -> None:
     assert [sim.sim_id for sim in sims] == sim_ids * 50
 
 
+def test_undecodable_output_does_not_end_the_daemon(tmp_path: Path) -> None:
+    """A log message that is not UTF-8 arrives with the bad bytes replaced."""
+    path = tmp_path / "ansi.dck"
+    event = b'{"kind":"LOG","severity":"Notice","time":0,"message":"\xe9t\xe9"}\n'
+    _ = path.write_text(f"import sys; sys.stdout.buffer.write({event!r})", encoding="utf-8")
+    with Daemon(trnrun_path=PYTHON) as daemon:
+        sim_id = daemon.add(path)
+        _ = _wait_until(daemon, sim_id, SimulationState.FINISHED)
+        assert daemon.simulation(sim_id, with_logs=True).logs[0].message == "\ufffdt\ufffd"
+
+
 def test_daemon_errors(tmp_path: Path) -> None:
     """A refused request raises RequestError; a closed daemon raises DaemonExitedError."""
     daemon = Daemon(trnrun_path=PYTHON)

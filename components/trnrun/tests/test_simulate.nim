@@ -51,6 +51,9 @@ proc runFakeTrnexe(deckFile: string) =
       "Message : Fake TrnEXE failure\n",
     )
 
+  of "crash":
+    quit(3)
+
   of "timeout", "timeout-no-kill", "no-tmp":
     sleep(FakeLongRunMs)
     writeFile(deckFile.changeFileExt("completed"), "completed naturally")
@@ -213,6 +216,15 @@ proc runTests() =
       check collector.events.anyIt(
         it.kind == eventLog and it.logData.severity == sevFatal
       )
+
+    test "reports a nonzero exit code without a fatal log as an error":
+      let
+        deckFile = createDeck(testDirectory, "crash.dck")
+        collector = newEventCollector()
+
+      check runSimulation(deckFile, collector.sink, testSettings()) == simFatal
+      check collector.events[^1].statusData.status == statusError
+      check collector.events[^1].statusData.message == "TRNSYS exited with code 3"
 
     test "kills the process after a monitoring timeout when configured":
       let

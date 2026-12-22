@@ -12,7 +12,8 @@
 ## `monitor` blocks until process exit, a fatal log entry, timeout, or stall,
 ## and returns the corresponding `SimResult`.
 
-import std/[monotimes, options, os, osproc, strutils, times]
+import std/[encodings, monotimes, options, os, osproc, strutils, times]
+from std/unicode import validateUtf8
 import ./[events, eventsink, processwait, status]
 
 # Types
@@ -152,6 +153,11 @@ const LogFieldParsers: array[7, tuple[prefix: string, parser: LogFieldParser]] =
 ]
 
 # Helpers
+proc toUtf8(text: string): string =
+  ## Returns `text` as UTF-8, the event encoding; TRNSYS writes its log in the ANSI code page.
+  if validateUtf8(text) == -1: text
+  else: convert(text, "UTF-8", getCurrentEncoding(uiApp = true))
+
 iterator logBlocks(lines: openArray[string]): seq[string] =
   ## Yields groups of log lines, each starting with a `***` header line.
   var current: seq[string] = @[]
@@ -212,7 +218,7 @@ proc readNewLines(offset: var int64, path: string): seq[string] =
       return
 
     offset += int64(lastNewline + 1)
-    result = chunk[0..lastNewline].splitLines()
+    result = chunk[0..lastNewline].toUtf8().splitLines()
     result.setLen(result.len - 1)
   finally:
     file.close()
@@ -362,8 +368,8 @@ proc monitor*(
   ##
   ## Returns `simDone` on completion, `simCancelled` when a TMP snapshot shows
   ## that the process exited before reaching 100 percent, `simFatal` on a fatal
-  ## log entry, `simTimeout` on the watch timeout, or `simStalled` when progress
-  ## stops.
+  ## log entry or a nonzero exit code, `simTimeout` on the watch timeout, or
+  ## `simStalled` when progress stops.
   let monitorStartTime = getMonoTime()
 
   var state = MonitorState(
@@ -418,5 +424,9 @@ proc monitor*(
     let snapshot = state.lastSnapshot.get()
     if snapshot.progress.percent(snapshot.config) < 1.0:
       return simCancelled
+
+  # A crash can leave no fatal log entry behind, or no log at all.
+  if process.peekExitCode() != 0:
+    return simFatal
 
   return simDone

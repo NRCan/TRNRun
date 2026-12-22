@@ -147,6 +147,18 @@ suite "simulation monitor":
     check readNewLines(offset, path) == @["new"]
     check offset == 4
 
+  test "converts log lines from the ANSI code page to UTF-8":
+    let path = getTempDir() / "trnrun_monitor_ansi.log"
+    removeIfExists(path)
+    defer: removeIfExists(path)
+
+    let ansi = convert("Message : C:\\été\\a.dck\n", getCurrentEncoding(uiApp = true), "UTF-8")
+    writeFile(path, ansi)
+    var offset = 0'i64
+
+    check readNewLines(offset, path) == @["Message : C:\\été\\a.dck"]
+    check offset == ansi.len # Counts the file's bytes, not the converted text's.
+
   test "parses appended log entries and advances the offset":
     let path = getTempDir() / "trnrun_monitor_entries.log"
     removeIfExists(path)

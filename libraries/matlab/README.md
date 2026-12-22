@@ -160,7 +160,7 @@ manager.add(deck, settings);
 
   Read Type3830 `.tmp` updates and report the simulation period and progress.
   Required for progress-based `CANCELLED` and `STALLED` outcomes. Without
-  Type3830 in the deck, an early exit is reported as `DONE`.
+  Type3830 in the deck, an early exit with code 0 is reported as `DONE`.
 
 - _`watchTimeout`_ (`double`, default: `0`)
 

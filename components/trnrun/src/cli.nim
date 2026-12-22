@@ -134,6 +134,10 @@ proc parseCommandLine*(args: openArray[string]): CliCommand =
   result = CliCommand(action: caRun, input: DefaultCliInput)
   if args.len == 0:
     return # `initOptParser` would parse the process's own command line instead.
+  for arg in args:
+    # `parseopt` would take the next argument, such as another option, as the value.
+    if arg.startsWith("-") and arg.find({':', '='}) == arg.high:
+      raise newException(ValueError, "Missing value for option: " & arg[0..^2])
   var parser = initOptParser(@args)
   for kind, key, value in parser.getopt():
     case kind

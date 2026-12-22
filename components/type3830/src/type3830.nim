@@ -18,7 +18,7 @@
 #   2026-08-13 – A. Lachance: Converted to Nim.
 #   2026-08-15 – A. Lachance: Optimized runtime access and file writing.
 
-import std/strformat
+import std/[encodings, strformat]
 
 import bindings/trnsys
 
@@ -38,6 +38,10 @@ proc discardTimingFile() =
     except CatchableError:
       discard
     timingFile = nil
+
+proc toUtf8(path: string): string =
+  ## Converts a TRNSYS path from the ANSI code page to the UTF-8 that `open` expects.
+  convert(path, "UTF-8", getCurrentEncoding(uiApp = true))
 
 proc writeTimingRecord(time: cdouble; closeAfter: bool = false): bool =
   ## Rewrites the timing record for `time`; false after reporting a TRNSYS fatal on failure.
@@ -147,7 +151,7 @@ proc TYPE3830() {.cdecl, exportc: "TYPE3830", dynlib.} =
       discardTimingFile()
       closeFileIVF(luPrint)
 
-      if not open(timingFile, fileName, fmWrite):
+      if not open(timingFile, fileName.toUtf8(), fmWrite):
         timingFile = nil
         trnsysFatal(431, "Unable to open timing file: " & fileName)
         return

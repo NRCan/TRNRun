@@ -76,9 +76,9 @@ trnrun --version
 
 ## Settings
 
-Options accept either `--name:value` or `--name=value`. Boolean options require
-an explicit `true` or `false`. All timeout, delay, and polling values are in
-milliseconds.
+Options accept either `--name:value` or `--name=value`; an empty value is
+rejected. Boolean options require an explicit `true` or `false`. All timeout,
+delay, and polling values are in milliseconds.
 
 ### Deck, executable, and window
 
@@ -351,16 +351,16 @@ Reports a lifecycle transition or terminal outcome.
 | `PENDING`   | Waiting to acquire the launch mutex.                                                                                       |
 | `LAUNCHING` | Launch mutex acquired; stale cleanup, process creation, readiness, extra delay, and optional minimization are in progress. |
 | `RUNNING`   | Runtime monitoring has started. The child may already have exited if it finished during readiness detection.               |
-| `DONE`      | Process exited without a detected fatal condition or incomplete valid `.tmp` snapshot.                                     |
+| `DONE`      | Process exited with code 0, without a fatal log or an incomplete valid `.tmp` snapshot.                                    |
 | `CANCELLED` | File selection was cancelled, or the process exited with a valid `.tmp` snapshot below 100%.                               |
-| `ERROR`     | Usage, validation, launch, mutex, Job Object, readiness, monitoring, or fatal-log failure.                                 |
+| `ERROR`     | Usage, validation, launch, mutex, Job Object, readiness, monitoring, or fatal-log failure, or nonzero TRNSYS exit code.    |
 | `TIMEOUT`   | Readiness detection timed out with `killOnTimeout` enabled, or runtime monitoring timed out.                               |
 | `STALLED`   | Simulation time failed to advance for longer than `stallTimeout`.                                                          |
 
 > [!IMPORTANT]
 > Incomplete-simulation `CANCELLED` and `STALLED` require `--watchTmp:true` and
 > at least one valid Type3830 `.tmp` snapshot. File-picker `CANCELLED` does not.
-> Without a valid snapshot, a non-fatal early process exit is reported as `DONE`;
+> Without a valid snapshot, an early process exit with code 0 is reported as `DONE`;
 > in that configuration, `DONE` means no failure was detected, not that 100%
 > completion was independently verified.
 
@@ -460,7 +460,7 @@ Optional fields are omitted when unavailable; they are not emitted as `null`.
 | Exit code | Status      | Meaning                                                                                                      |
 | --------- | ----------- | ------------------------------------------------------------------------------------------------------------ |
 | `0`       | `DONE`      | Simulation completed without a detected failure. Help and version also return `0` without emitting an event. |
-| `1`       | `ERROR`     | Lifecycle failure caught during launch, monitoring, mutex, Job Object, or fatal-log handling.                |
+| `1`       | `ERROR`     | Launch, monitoring, mutex, Job Object, or fatal-log failure, or nonzero TRNSYS exit code.                    |
 | `2`       | `ERROR`     | Usage, input validation, or unexpected top-level CLI failure.                                                |
 | `124`     | `TIMEOUT`   | Runtime timeout, or readiness timeout with `killOnTimeout=true`.                                             |
 | `125`     | `STALLED`   | Progress stall exceeded `stallTimeout`.                                                                      |

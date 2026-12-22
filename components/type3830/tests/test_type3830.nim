@@ -11,9 +11,11 @@ let
   testsDir = currentSourcePath().parentDir
   dckDir = (testsDir / ".." / ".." / ".." / "decks").normalizedPath()
   runnerPath = (testsDir / ".." / ".." / "trnrun" / "build" / "trnrun.exe").normalizedPath()
+  accentedDir = getTempDir() / "trnrun_type3830_été" # TRNSYS passes paths in the ANSI code page.
   runSpecs = [
     (name: "TRNSYS 17", deck: dckDir / "type3830-trnsys17.dck", trnexe: Trnsys17Exe),
     (name: "TRNSYS 18", deck: dckDir / "type3830-trnsys18.dck", trnexe: Trnsys18Exe),
+    (name: "TRNSYS 18 été", deck: accentedDir / "type3830-trnsys18.dck", trnexe: Trnsys18Exe),
   ]
 
 type IntegrationRun = object
@@ -95,13 +97,13 @@ proc reportSummary(runs: openArray[IntegrationRun]) =
 
   echo "\nType3830 integration test summary"
   echo repeat("-", 66)
-  echo alignLeft("Version", 14), alignLeft("Result", 10), alignLeft("Exit code", 12), alignLeft("TMP file", 12), "Duration"
+  echo alignLeft("Version", 18), alignLeft("Result", 10), alignLeft("Exit code", 12), alignLeft("TMP file", 12), "Duration"
   echo repeat("-", 66)
 
   for run in runs:
     if run.passed:
       inc passedCount
-    echo alignLeft(run.name, 14),
+    echo alignLeft(run.name, 18),
       alignLeft(if run.passed: "PASS" else: "FAIL", 10),
       alignLeft(if run.exitCode >= 0: $run.exitCode else: "N/A", 12),
       alignLeft(if run.tmpGenerated: "YES" else: "NO", 12),
@@ -115,6 +117,9 @@ proc reportSummary(runs: openArray[IntegrationRun]) =
 
 var runs: seq[IntegrationRun]
 
+createDir(accentedDir)
+copyFileToDir(dckDir / "type3830-trnsys18.dck", accentedDir)
+
 suite "Type3830 integration":
   for spec in runSpecs:
     test spec.name & " deck generates the expected final TMP record":
@@ -124,4 +129,5 @@ suite "Type3830 integration":
         checkpoint run.failure
       check run.passed
 
+removeDir(accentedDir)
 reportSummary(runs)

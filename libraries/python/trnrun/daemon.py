@@ -69,6 +69,7 @@ class Daemon:
             "stderr": subprocess.PIPE,
             "text": True,
             "encoding": "utf-8",
+            "errors": "replace",
         }
         self._lock: threading.Lock = threading.Lock()
         self._process: subprocess.Popen[str]
