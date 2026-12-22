@@ -171,7 +171,7 @@ manager.add(deck, settings, poll_ms=20)  # keep_awake=True, poll_ms=20
   Read Type3830 `.tmp` updates and report the simulation period and progress.
   Required for progress-based `SimulationStatus.CANCELLED` and
   `SimulationStatus.STALLED` outcomes. Without Type3830 in the deck, an early
-  exit is reported as `DONE`.
+  exit with code 0 is reported as `DONE`.
 
 - _`watch_timeout_ms`_ (`int`, default: `0`)
 

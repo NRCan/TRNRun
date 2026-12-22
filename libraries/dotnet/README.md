@@ -154,7 +154,7 @@ await daemon.AddAsync(deck, settings with { PollInterval = TimeSpan.FromMillisec
   Read Type3830 `.tmp` updates and report the simulation period and progress.
   Required for progress-based `SimulationStatus.Cancelled` and
   `SimulationStatus.Stalled` outcomes. Without Type3830 in the deck, an early
-  exit is reported as `Done`.
+  exit with code 0 is reported as `Done`.
 
 - _`WatchTimeout`_ (`TimeSpan?`, default: unlimited)
 

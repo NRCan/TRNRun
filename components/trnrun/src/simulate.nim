@@ -135,6 +135,8 @@ proc runSimulation*(
         not removeSidecarFiles(deck):
       message =
         "Simulation completed, but one or more sidecar files could not be removed"
+    elif outcome == simFatal and not process.running and process.peekExitCode() != 0:
+      message = "TRNSYS exited with code " & $process.peekExitCode()
     eventSink(statusEvent(outcome.status, message = message))
 
     if not killProcess and outcome in {simStalled, simTimeout}:

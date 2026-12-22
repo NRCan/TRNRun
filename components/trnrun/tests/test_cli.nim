@@ -116,6 +116,9 @@ suite "command line":
     check parseCommandLine(["model.dck", "--runId:run-42", "--pollMs:50"]) ==
       CliCommand(action: caRun, input: expected)
 
+  test "accepts separators inside an option value":
+    check parseCommandLine(["--runId:a:b="]).input.runId == "a:b="
+
   test "stops at the first help or version option":
     for (args, action) in [
       (@["-h"], caHelp), (@["--help"], caHelp), (@["-v"], caVersion), (@["--version"], caVersion),
@@ -131,6 +134,8 @@ suite "command line":
       (@["a.dck", "b.dck"], "Unexpected argument: b.dck"),
       (@["--deckFile:a.dck", "b.dck"], "Unexpected argument: b.dck"),
       (@["--guiVisibility:visible", "--help"], "Invalid guiVisibility: visible"),
+      (@["--runId:", "--keepAwake:true"], "Missing value for option: --runId"),
+      (@["a.dck", "--runId="], "Missing value for option: --runId"),
     ]:
       checkpoint($args)
       try:

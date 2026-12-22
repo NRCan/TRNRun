@@ -161,7 +161,8 @@ discard daemon.add(deck)            # every runner default
 
   Read Type3830 `.tmp` updates and report the simulation period and progress.
   Required for progress-based `statusCancelled` and `statusStalled` outcomes.
-  Without Type3830 in the deck, an early exit is reported as `statusDone`.
+  Without Type3830 in the deck, an early exit with code 0 is reported
+  as `statusDone`.
 
 - _`watchTimeout`_ (`int`, default: `0`)
 

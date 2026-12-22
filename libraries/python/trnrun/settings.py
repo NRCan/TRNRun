@@ -32,7 +32,7 @@ class SimulationSettings:
         Output-file and process polling interval (``--pollMs``).
     watch_log, watch_tmp : bool, optional
         Report *.log entries and *.tmp progress (``--watchLog``, ``--watchTmp``). watch_tmp needs
-        Type3830 in the deck; without it, an early exit is reported as DONE.
+        Type3830 in the deck; without it, an early exit with code 0 is reported as DONE.
     watch_timeout_ms, stall_timeout_ms : int, optional
         Runtime limit, and longest time without progress (``--watchTimeout``, ``--stallTimeout``); 0 disables.
     clean_on_success : bool, optional
