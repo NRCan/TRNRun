@@ -5,7 +5,8 @@ import ./junit
 
 
 suite "trnrun package":
-  test "exports the daemon, settings, simulation and std/options names":
+  test "exports the manager, daemon, settings, simulation and std/options names":
+    check declared(SimulationManager)
     check declared(Daemon)
     check declared(newDaemon)
     check declared(TrnrunError)

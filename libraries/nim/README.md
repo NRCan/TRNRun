@@ -6,12 +6,13 @@
   </picture>
 </p>
 
-Thin Nim client for running and monitoring
+Nim client for running and monitoring
 [TRNSYS](https://www.trnsys.com/) batch simulations. The package downloads the
 [`trnrun.exe`](https://github.com/NRCan/TRNRun/tree/main/components/trnrun) runner and the
 [`trnrund.exe`](https://github.com/NRCan/TRNRun/tree/main/components/trnrund)
-daemon on first use. `Daemon` has one proc per trnrund command and returns
-simulations as typed `Simulation` objects.
+daemon on first use. `SimulationManager` launches many simulations and shows
+them live in the terminal; `Daemon` is the thin client under it, with one proc
+per trnrund command.
 
 ## Contents
 
@@ -20,6 +21,7 @@ simulations as typed `Simulation` objects.
 - [Quick start](#quick-start)
 - [Run a batch](#run-a-batch)
 - [`SimulationSettings`](#simulationsettings)
+- [`SimulationManager`](#simulationmanager)
 - [`Daemon`](#daemon)
 - [`Simulation`](#simulation)
 - [Follow progress](#follow-progress)
@@ -53,11 +55,12 @@ nimble install
 ```nim
 import trnrun
 
-let daemon = newDaemon(workers = 1)
+let manager = newSimulationManager(workers = 1)
 
-let simId = daemon.add(r"C:\path\to\deck.dck", SimulationSettings(keepAwake: some(true)))
-let simulation = daemon.wait(simId)
+let simId = manager.add(r"C:\path\to\deck.dck", SimulationSettings(keepAwake: some(true)))
+manager.wait(simId)
 
+let simulation = manager.simulation(simId)
 if simulation.succeeded.get():
   echo "Completed: ", simulation.deckFile
 else:
@@ -71,17 +74,17 @@ import std/os
 import trnrun
 
 let settings = SimulationSettings(keepAwake: some(true))
-let daemon = newDaemon(workers = 4)
+let manager = newSimulationManager(workers = 4)
 
-var simIds: seq[int]
 for deck in walkFiles(r"C:\path\to\decks\*.dck"):
-  simIds.add(daemon.add(deck, settings))
+  discard manager.add(deck, settings)
+manager.wait()
 
 var succeeded = 0
-for simId in simIds:
-  if daemon.wait(simId).succeeded.get():
+for simulation in manager.simulations:
+  if simulation.succeeded.get():
     inc succeeded
-echo succeeded, " succeeded, ", simIds.len - succeeded, " failed"
+echo succeeded, " succeeded, ", manager.simulations.len - succeeded, " failed"
 ```
 
 ## `SimulationSettings`
@@ -100,8 +103,8 @@ Every field is an `Option`, so wrap values in `some`. `trnrun` re-exports
 import trnrun
 
 let settings = SimulationSettings(keepAwake: some(true), pollMs: some(10))
-discard daemon.add(deck, settings)  # keepAwake = true, pollMs = 10
-discard daemon.add(deck)            # every runner default
+discard manager.add(deck, settings)  # keepAwake = true, pollMs = 10
+discard manager.add(deck)            # every runner default
 ```
 
 ### Executable and window
@@ -230,6 +233,105 @@ let settings = SimulationSettings(
   writeEvents: some(false),
   keepAwake: some(true),
 )
+```
+
+## `SimulationManager`
+
+`SimulationManager` owns one `trnrund.exe` and keeps the latest `Simulation` of
+every run. Nothing runs in the background: simulations are refreshed, and the
+display moves, while `add` or `wait` block, or when you call `refresh`. Like
+`Daemon`, it is not thread-safe.
+
+### Parameters
+
+`newSimulationManager` starts trnrund, which stops when your program exits,
+killing unfinished runs:
+
+- _`workers`_, _`trnrundPath`_, _`trnrunPath`_
+
+  Same as for [`newDaemon`](#parameters-1).
+
+- _`display`_ (`bool`, default: `true`)
+
+  Show one live line per running simulation and print each finished one once.
+  When stdout is not a terminal, only the finished ones are printed.
+
+- _`pollMs`_ (`int`, default: `100`)
+
+  Milliseconds between refreshes while `add` or `wait` block.
+
+- _`stopOnError`_ (`bool`, default: `false`)
+
+  Once a simulation ends with status `statusError`, such as after a TRNSYS
+  fatal error or a failed launch, cancel every other one and raise
+  `SimulationError`. Runs that time out or stall do not count.
+
+### Procs
+
+- _`add(deckFile: string, settings = SimulationSettings(), label = none(string), waitFor = ssQueued): int`_
+
+  Queue `deckFile` and return its `simId`. `label` is free text shown instead
+  of the deck path. `waitFor` picks how long `add` blocks:
+
+  | `waitFor`    | `add` returns                                       |
+  | ------------ | --------------------------------------------------- |
+  | `ssQueued`   | at once (default)                                   |
+  | `ssRunning`  | once it started, so the next one is added only then |
+  | `ssFinished` | once it finished: one at a time                     |
+
+- _`wait(simIds: varargs[int], until = ssFinished, timeoutMs = 0)`_
+
+  Block until the given simulations, by default every one added, reach `until`.
+  Raises `TrnrunError` after `timeoutMs` milliseconds, `0` for no limit; the
+  simulations themselves keep going. The live lines are erased on return.
+
+- _`simulation(simId: int): Simulation`_, _`simulations(): seq[Simulation]`_
+
+  Return one simulation, or every one, as of the last refresh. `logs` is filled
+  in once finished.
+
+- _`cancel(simIds: varargs[int])`_
+
+  Stop queued or running simulations; finished ones are left unchanged. The
+  next refresh shows them finished with status `statusCancelled`.
+
+- _`refresh()`_
+
+  Update every simulation once and redraw the display. Before printing to the
+  terminal yourself after a `refresh`, erase the live lines with
+  `manager.display.clear()`.
+
+- _`close()`_
+
+  Stop `trnrund.exe` before your program exits, killing unfinished runs, and
+  erase the live lines.
+
+- _`daemon`_ (`Daemon`)
+
+  The [`Daemon`](#daemon) this manager owns, usable directly for other commands.
+
+- _`display`_ (`Display`)
+
+  The live terminal display; `nil` when disabled.
+
+Example manager workflow:
+
+```nim
+import trnrun
+
+let settings = SimulationSettings(keepAwake: some(true))
+let manager = newSimulationManager(workers = 2)
+
+let first = manager.add(r"C:\path\to\first.dck", settings, waitFor = ssRunning)
+let second = manager.add(r"C:\path\to\second.dck", settings, label = some("second"))
+
+manager.wait(first)
+echo "First succeeded: ", manager.simulation(first).succeeded.get()
+
+manager.cancel(second)
+manager.wait(timeoutMs = 60_000)
+echo "Second status: ", manager.simulation(second).trnrunStatus.get()
+manager.close()
 ```
 
 ## `Daemon`
@@ -412,8 +514,8 @@ under the same names. An `Option` field is `none` until the runner reports it.
 
 - _`logs`_ (`seq[LogEvent]`)
 
-  Log entries, oldest first; filled in by `wait`, or when asked for with
-  `withLogs`.
+  Log entries, oldest first; from a manager, filled in once finished. From a
+  `Daemon`, filled in by `wait`, or when asked for with `withLogs`.
 
 - _`diagnostics`_ (`seq[string]`)
 
@@ -493,9 +595,15 @@ Runnable examples are in
 From a clone of this repository, in `libraries/nim`:
 
 ```powershell
+# One simulation, with a live display.
+nim r examples/example_single.nim
+
+# 10 simulations, five at a time, with a live display.
+nim r examples/example_manager.nim
+
 # One simulation with Type3830 progress.
 nim r examples/example_daemon.nim
 
-# 10 simulations, four at a time.
+# 10 simulations, four at a time, polling `Daemon` directly.
 nim r examples/example_batch.nim
 ```

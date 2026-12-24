@@ -4,7 +4,8 @@
 ## `.dck`, the program plays TRNRun and exits before any test runs; tests pass
 ## `getAppFilename()` as the TRNRun path. The deck name up to its first `-`
 ## picks the behaviour: `done` reports a finished run; `gate` does the same
-## once the deck's `.go` file exists; `crash` only writes to stderr and exits 1.
+## once the deck's `.go` file exists; `fail` reports a fatal log and exits 1;
+## `crash` only writes to stderr and exits 1.
 
 {.used.}
 
@@ -19,6 +20,10 @@ const
     """{"kind":"PROGRESS","time":10,"percent":1,"elapsedMs":5,"etaMs":0}""",
     """{"kind":"STATUS","status":"DONE","message":""}""",
   ]
+  FailEvents = [
+    """{"kind":"LOG","severity":"Fatal","time":5,"unitId":7,"typeId":56,"message":"bad","information":"why"}""",
+    """{"kind":"STATUS","status":"ERROR","message":""}""",
+  ]
 
 let params = commandLineParams()
 if params.len > 0 and params[0].endsWith(".dck"):
@@ -29,6 +34,10 @@ if params.len > 0 and params[0].endsWith(".dck"):
       sleep(10)
   if params[0].splitFile().name.startsWith("crash-"):
     stderr.writeLine("Error: boom")
+    quit(1)
+  if params[0].splitFile().name.startsWith("fail-"):
+    for event in FailEvents:
+      stdout.writeLine(event)
     quit(1)
   for event in DoneEvents:
     stdout.writeLine(event)

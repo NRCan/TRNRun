@@ -103,9 +103,9 @@ See the [.NET documentation](libraries/dotnet/) for more details.
 ```nim
 import trnrun
 
-let daemon = newDaemon(workers = 1)
-let simId = daemon.add(r"C:\path\to\deck.dck", SimulationSettings(keepAwake: some(true)))
-let simulation = daemon.wait(simId)
+let manager = newSimulationManager(workers = 1)
+let simId = manager.add(r"C:\path\to\deck.dck", SimulationSettings(keepAwake: some(true)))
+manager.wait(simId)
 ```
 
 See the [Nim documentation](libraries/nim/) for more details.

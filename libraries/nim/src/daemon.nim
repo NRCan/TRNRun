@@ -99,7 +99,7 @@ proc newDaemon*(workers = 0, trnrundPath = "", trnrunPath = ""): Daemon =
     args.add("--workers:" & $workers)
   let exe = if trnrundPath.len > 0: trnrundPath else: releaseExe("trnrund")
   let process =
-    try: startProcess(exe, args = args, options = {})
+    try: startProcess(exe, args = args, options = {poDaemon})
     except OSError, IOError:
       raise newException(DaemonExitedError, "Cannot start " & exe & ": " & getCurrentExceptionMsg())
   result = Daemon(process: process)
