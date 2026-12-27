@@ -94,8 +94,8 @@ proc refresh*(self: SimulationManager) =
       self.cancel(simIds[i])
     raise newException(SimulationError, failed.mapIt(failure(it)).join("\n"))
 
-proc wait*(self: SimulationManager, simIds: varargs[int], until = ssFinished, timeoutMs = 0) =
-  ## Blocks until the simulations, by default every one added, are at least in state `until`.
+proc wait*(self: SimulationManager, simIds: openArray[int], until = ssFinished, timeoutMs = 0) =
+  ## Blocks until the simulations are at least in state `until`; none given returns after one `refresh`.
   ##
   ## The live lines are erased on return, so the caller can print. One that ends
   ## without starting, such as a cancelled one, counts as past `ssRunning`.
@@ -105,19 +105,25 @@ proc wait*(self: SimulationManager, simIds: varargs[int], until = ssFinished, ti
   for simId in simIds:
     if simId notin self.latest: # Added through `daemon`.
       self.latest[simId] = self.daemon.simulation(simId)
-  let
-    targets = if simIds.len > 0: simIds.toSeq else: self.latest.keys.toSeq
-    deadline = getMonoTime() + initDuration(milliseconds = timeoutMs)
+  let deadline = getMonoTime() + initDuration(milliseconds = timeoutMs)
   defer:
     if not self.display.isNil:
       self.display.clear()
   while true:
     self.refresh()
-    if targets.allIt(self.latest[it].state >= until):
+    if simIds.allIt(self.latest[it].state >= until):
       return
     if timeoutMs > 0 and getMonoTime() >= deadline:
       raise newException(TrnrunError, "Simulations not " & $until & " after " & $timeoutMs & " ms")
     sleep(self.pollMs)
+
+proc wait*(self: SimulationManager, simId: int, until = ssFinished, timeoutMs = 0) =
+  ## Waits for one simulation.
+  self.wait([simId], until, timeoutMs)
+
+proc wait*(self: SimulationManager, until = ssFinished, timeoutMs = 0) =
+  ## Waits for every simulation added.
+  self.wait(self.latest.keys.toSeq, until, timeoutMs)
 
 proc add*(
     self: SimulationManager,

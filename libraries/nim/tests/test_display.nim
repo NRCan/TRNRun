@@ -49,6 +49,7 @@ suite "display":
   test "colours final statuses only":
     check "\e[32mDONE" in render(Simulation(trnrunStatus: some(statusDone)), color = true)
     check "\e[31mERROR" in render(Simulation(trnrunStatus: some(statusError)), color = true)
+    check "\e[31mDONE" in render(Simulation(trnrunStatus: some(statusDone), succeeded: some(false)), color = true)
     check "\e" notin render(Simulation(trnrunStatus: some(statusRunning)), color = true)
     check "\e" notin render(Simulation(trnrunStatus: some(statusDone)))
 

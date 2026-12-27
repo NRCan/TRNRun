@@ -1,4 +1,4 @@
-import std/[options, os, sequtils, strutils, unittest]
+import std/[options, os, osproc, sequtils, strutils, unittest]
 
 import ../src/[daemon, manager, simulation]
 import ./fake_trnrun
@@ -7,16 +7,27 @@ import ./junit
 
 const WaitMs = 10_000 ## Longest any fake run may take.
 
-proc startManager(workers = 1, stopOnError = false): SimulationManager =
+proc startManager(workers = 1, stopOnError = false, display = false): SimulationManager =
   ## Starts the locally built trnrund with this test program as its TRNRun.
   newSimulationManager(
     workers = workers,
-    display = false,
+    display = display,
     pollMs = 10,
     stopOnError = stopOnError,
     trnrundPath = Trnrund,
     trnrunPath = getAppFilename(),
   )
+
+# Started with `display`, the program plays a client whose output the display test reads.
+if commandLineParams() == @["display"]:
+  let manager = startManager(display = true)
+  discard manager.add(createDeck(), label = some("first"))
+  discard manager.add(createDeck("fail"), label = some("second"))
+  manager.wait(timeoutMs = WaitMs)
+  manager.refresh() # Prints nothing again.
+  manager.close()
+  removeDir(deckDirectory)
+  quit(0)
 
 
 suite "manager":
@@ -121,6 +132,33 @@ suite "manager":
     manager.wait(timeoutMs = WaitMs)
 
     check manager.simulations.mapIt(it.succeeded.get()) == @[false, true]
+
+  test "waits on a list, and an empty one does not mean every simulation":
+    let manager = startManager()
+    defer: manager.close()
+
+    let
+      first = manager.add(createDeck())
+      second = manager.add(createDeck())
+      gate = manager.add(createDeck("gate"))
+    manager.wait([first, second], timeoutMs = WaitMs)
+    manager.wait(newSeq[int](), timeoutMs = WaitMs)
+
+    check manager.simulation(first).isFinished
+    check manager.simulation(second).isFinished
+    check not manager.simulation(gate).isFinished
+
+  test "prints each finished simulation once, without ANSI codes, when piped":
+    let (output, code) = execCmdEx(quoteShellCommand([getAppFilename(), "display"]))
+    let lines = output.strip().splitLines()
+
+    check code == 0
+    require lines.len == 2
+    check lines[0].startsWith("[1] first ")
+    check "Status: DONE " in lines[0]
+    check lines[1].startsWith("[2] second ")
+    check "Status: ERROR " in lines[1]
+    check "\e" notin output
 
   test "waits on nothing, and closes twice":
     let manager = startManager()

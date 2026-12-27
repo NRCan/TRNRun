@@ -279,9 +279,10 @@ killing unfinished runs:
   | `ssRunning`  | once it started, so the next one is added only then |
   | `ssFinished` | once it finished: one at a time                     |
 
-- _`wait(simIds: varargs[int], until = ssFinished, timeoutMs = 0)`_
+- _`wait(until = ssFinished, timeoutMs = 0)`_, _`wait(simId: int, ...)`_, _`wait(simIds: openArray[int], ...)`_
 
-  Block until the given simulations, by default every one added, reach `until`.
+  Block until every simulation added, or only the given ones, reach `until`.
+  Pass several as `manager.wait([first, second])`; an empty list does not block.
   Raises `TrnrunError` after `timeoutMs` milliseconds, `0` for no limit; the
   simulations themselves keep going. The live lines are erased on return.
 

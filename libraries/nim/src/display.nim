@@ -13,11 +13,18 @@ const
 
 type Display* = ref object
   ## Live lines of running simulations; finished ones are printed above them, once.
+  ##
+  ## On Windows, Ctrl+C stops a live display for good, even if the program handles it and goes on.
   live: bool ## Whether stdout is a terminal, which can redraw and colour lines.
   shown: seq[string] ## Live lines on screen, just above the cursor.
 
 when defined(windows):
-  import std/winlean
+  import std/[widestrs, winlean]
+
+  var interrupted {.volatile.}: bool ## Set by Ctrl+C
+
+  proc writeConsole(console: Handle, text: WideCString, len: DWORD, written: ptr DWORD, reserved: pointer): WINBOOL {.
+    stdcall, dynlib: "kernel32", importc: "WriteConsoleW", sideEffect.}
 
   proc setConsoleCtrlHandler(handler: pointer, add: WINBOOL): WINBOOL {.
     stdcall, dynlib: "kernel32", importc: "SetConsoleCtrlHandler", sideEffect.}
@@ -25,7 +32,8 @@ when defined(windows):
   # Windows calls this on a thread of its own, where Nim's stack traces and checks would crash.
   {.push stackTrace: off, checks: off.}
   proc showCursorOnCtrlC(event: DWORD): WINBOOL {.stdcall.} =
-    ## Shows the cursor, then leaves the event to the program's own handling by returning 0.
+    ## Stops drawing and shows the cursor, then leaves the event to the program's own handling by returning 0.
+    interrupted = true
     var written: DWORD = 0
     discard writeFile(getStdHandle(STD_OUTPUT_HANDLE), cstring(ShowCursor), DWORD(ShowCursor.len), addr written, nil)
     return 0
@@ -35,7 +43,11 @@ proc newDisplay*(): Display =
   ## Prepares a display on stdout; nothing shows until the first `update`.
   result = Display(live: stdout.isatty())
   if result.live:
-    enableTrueColors() # On Windows, this is what makes the console obey ANSI codes.
+    when defined(windows):
+      let console = getStdHandle(STD_OUTPUT_HANDLE)
+      var mode: DWORD = 0
+      if getConsoleMode(console, addr mode) != 0:
+        discard setConsoleMode(console, mode or ENABLE_VIRTUAL_TERMINAL_PROCESSING)
     # The program can end while live lines hide the cursor; Ctrl+C may skip exit procs.
     addExitProc(proc() = stdout.write(ShowCursor))
     when defined(windows):
@@ -62,10 +74,10 @@ func hours(value: float): string =
   ## Formats simulated hours, such as ` 8,760`.
   return align(insertSep($int(round(value)), ','), 6)
 
-func statusColor(status: SimulationStatus): string =
-  ## Returns the ANSI code of a final status, empty for the others.
-  case status
-  of statusDone: ansiForegroundColorCode(fgGreen)
+func statusColor(sim: Simulation): string =
+  ## Returns the ANSI code of a final status, empty for the others; `DONE` is red if the simulation still failed.
+  case sim.trnrunStatus.get(statusPending)
+  of statusDone: ansiForegroundColorCode(if sim.succeeded == some(false): fgRed else: fgGreen)
   of statusCancelled: ansiForegroundColorCode(fgYellow)
   of statusError, statusTimeout, statusStalled: ansiForegroundColorCode(fgRed)
   of statusPending, statusLaunching, statusRunning: ""
@@ -78,8 +90,8 @@ proc render*(sim: Simulation, color = false): string =
   if name.runeLen > NameWidth:
     name = "…" & name.runeSubStr(1 - NameWidth) # The end of a path tells decks apart.
   var status = alignLeft(if sim.trnrunStatus.isSome: $sim.trnrunStatus.get() else: $sim.state, 10)
-  if color and sim.trnrunStatus.isSome:
-    let code = statusColor(sim.trnrunStatus.get())
+  if color:
+    let code = statusColor(sim)
     if code.len > 0:
       status = code & status & ansiResetCode
   let
@@ -138,8 +150,19 @@ func frame*(shown: var seq[string], running, printed: openArray[string], width, 
 # Public API
 proc draw(self: Display, running, printed: openArray[string]) =
   ## Writes one frame to the terminal at once.
-  stdout.write(frame(self.shown, running, printed, terminalWidth(), terminalHeight()))
+  when defined(windows):
+    if interrupted: # The program can take seconds to end; a frame would overwrite what is printed meanwhile.
+      return
+  let text = frame(self.shown, running, printed, terminalWidth(), terminalHeight())
   stdout.flushFile()
+
+  when defined(windows):
+    let wide = newWideCString(text)
+    var written: DWORD = 0
+    discard writeConsole(getStdHandle(STD_OUTPUT_HANDLE), wide, DWORD(wide.len), addr written, nil)
+  else:
+    stdout.write(text)
+    stdout.flushFile()
 
 proc update*(self: Display, running, finished: openArray[Simulation]) =
   ## Prints the newly `finished` simulations, then redraws the `running` ones as live lines.
