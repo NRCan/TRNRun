@@ -3,7 +3,7 @@
 
 import std/[os, osproc, strutils, tempfiles]
 
-const Version* = "0.11.0" ## trnrund release this library speaks to; scripts/Set-Version.ps1 keeps it current.
+const Version* = "0.11.1" ## trnrund release this library speaks to; scripts/Set-Version.ps1 keeps it current.
 
 const ReleaseUrl = "https://github.com/NRCan/TRNRun/releases/download/" & Version & "/"
 
